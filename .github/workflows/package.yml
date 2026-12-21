@@ -1,0 +1,24 @@
+name: Package checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install build twine
+      - run: python -m build && python -m twine check --strict dist/*
+      - name: Check installation outside source tree
+        run: |
+          python -m venv "$RUNNER_TEMP/abenv"
+          source "$RUNNER_TEMP/abenv/bin/activate"
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          gaurang-abstats 1200 10000 1290 10000 | grep -F '+7.50%'
+          gaurang-abstats 0 100 5 100 | grep -F 'undefined'
+          if gaurang-abstats 120 100 2 100; then exit 1; fi
+          python -c 'from gaurang_abstats.stats import srm_test; assert srm_test([10000,10000]) == 1'

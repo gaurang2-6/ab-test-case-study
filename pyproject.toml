@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gaurang-abstats"
+version = "0.1.0"
+description = "Compare conversion rates and check sample allocation in two-group A/B experiments"
+readme = "PACKAGE.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["abtest/LICENSE"]
+authors = [{name = "Gaurang Singh"}]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+keywords = ["ab-testing", "experimentation", "conversion", "statistics"]
+
+[project.urls]
+Repository = "https://github.com/gaurang2-6/ab-test-case-study"
+Issues = "https://github.com/gaurang2-6/ab-test-case-study/issues"
+
+[project.scripts]
+gaurang-abstats = "gaurang_abstats.cli:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["abtest/__init__.py", "abtest/stats.py", "abtest/cli.py", "abtest/LICENSE", "PACKAGE.md", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["abtest/__init__.py", "abtest/stats.py", "abtest/cli.py"]
+sources = { "abtest" = "gaurang_abstats" }

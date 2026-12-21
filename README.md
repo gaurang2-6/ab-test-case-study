@@ -1,5 +1,7 @@
 # A/B Testing Case Study: Two Experiments, Two Decisions
 
+**[Try the A/B calculator](PACKAGE.md)** · Compare conversions from four counts in Python or a terminal. No dataset required.
+
 **Don't ship the new landing page: it converts 0.16 pt *worse* (95% CI −0.39 to +0.08 pt), and
 the test had enough power to detect the +0.5 pt lift it was looking for. Keep the Cookie Cats
 gate at level 30: moving it to level 40 cuts 7-day retention by 0.82 pt (−4.3%, p = 0.002).**
