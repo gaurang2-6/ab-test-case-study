@@ -174,6 +174,31 @@ python -m abtest.run              # downloads the data, writes reports/results.m
 python -m pytest                  # statistics tests
 ```
 
+## Compare two conversion rates
+
+From the repository root with dependencies installed, run this example without
+downloading either dataset.
+
+```python
+from abtest.stats import two_proportion_test
+
+result = two_proportion_test(1200, 10000, 1290, 10000)
+print(f"{result.diff * 100:.2f} percentage points")  # 0.90 percentage points
+print(f"{result.rel_lift:.1%} relative lift")        # 7.5% relative lift
+```
+
+Pass conversions and total users for A, then B. If A has zero conversions,
+relative lift is undefined (NaN). With no variation across both arms the pooled
+z-test raises ValueError. For sparse counts, the normal approximation can be
+unreliable. Holm adjustment requires finite p-values between zero and one.
+
+To contribute a statistics change, add a small reproducible case to
+`tests/test_stats.py` and run `python -m pytest -q`. These tests use synthetic
+inputs and do not download the case study datasets.
+
+The original Python code in `abtest/` is available under the [MIT license](abtest/LICENSE).
+This license does not cover the external datasets or third-party dependencies.
+
 ## Structure
 
 ```

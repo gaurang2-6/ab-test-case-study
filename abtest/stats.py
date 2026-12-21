@@ -50,15 +50,24 @@ def srm_test(counts, expected_shares=None) -> float:
 
 def two_proportion_test(x_a: int, n_a: int, x_b: int, n_b: int, alpha: float = 0.05) -> ProportionTest:
     """Two-sided z-test (pooled SE under H0) plus a Wald CI for the difference (unpooled SE)."""
+    for x, n in ((x_a, n_a), (x_b, n_b)):
+        if any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer))
+               for v in (x, n)) or n <= 0 or not 0 <= x <= n:
+            raise ValueError("Each arm needs integer counts with n > 0 and 0 <= x <= n")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be between 0 and 1")
+    x_a, n_a, x_b, n_b = map(int, (x_a, n_a, x_b, n_b))
     p_a, p_b = x_a / n_a, x_b / n_b
     diff = p_b - p_a
     p_pool = (x_a + x_b) / (n_a + n_b)
     se_pool = np.sqrt(p_pool * (1 - p_pool) * (1 / n_a + 1 / n_b))
+    if se_pool == 0:
+        raise ValueError("The pooled z-test needs both successes and failures")
     z = diff / se_pool
     p_value = 2 * stats.norm.sf(abs(z))
     se = np.sqrt(p_a * (1 - p_a) / n_a + p_b * (1 - p_b) / n_b)
     half = stats.norm.ppf(1 - alpha / 2) * se
-    return ProportionTest(n_a, n_b, p_a, p_b, diff, diff / p_a, float(z), float(p_value), diff - half, diff + half)
+    return ProportionTest(n_a, n_b, p_a, p_b, diff, diff / p_a if p_a else np.nan, float(z), float(p_value), diff - half, diff + half)
 
 
 def prob_b_beats_a(x_a: int, n_a: int, x_b: int, n_b: int, draws: int = 200_000, seed: int = 0):
@@ -82,6 +91,8 @@ def bootstrap_diff(a: np.ndarray, b: np.ndarray, n_boot: int = 2000, seed: int =
 def holm(p_values) -> np.ndarray:
     """Holm-Bonferroni adjusted p-values (controls the family-wise error rate)."""
     p = np.asarray(p_values, dtype=float)
+    if p.ndim != 1 or not np.all(np.isfinite(p) & (p >= 0) & (p <= 1)):
+        raise ValueError("Expected a vector of finite p-values in [0, 1]")
     order = np.argsort(p)
     m = len(p)
     adjusted = np.empty(m)
