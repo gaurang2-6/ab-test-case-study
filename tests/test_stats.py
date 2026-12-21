@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from statsmodels.stats.multitest import multipletests
 from statsmodels.stats.proportion import proportions_ztest
 
@@ -43,3 +44,31 @@ def test_bayes_probability_is_symmetric():
     p_ab, _ = s.prob_b_beats_a(100, 1000, 120, 1000)
     p_ba, _ = s.prob_b_beats_a(120, 1000, 100, 1000)
     assert np.isclose(p_ab + p_ba, 1, atol=0.01) and p_ab > 0.9
+
+
+def test_zero_control_rate_keeps_absolute_difference():
+    result = s.two_proportion_test(0, 100, 10, 100)
+    assert np.isnan(result.rel_lift)
+    assert result.diff == pytest.approx(0.1)
+    assert np.isfinite(result.p_value)
+
+
+@pytest.mark.parametrize("counts", [
+    (0, 0, 2, 10), (-1, 10, 2, 10), (1, 10, 11, 10), (1.5, 10, 2, 10),
+    (0, 10, 0, 20), (10, 10, 20, 20),
+])
+def test_invalid_or_degenerate_counts(counts):
+    with pytest.raises(ValueError):
+        s.two_proportion_test(*counts)
+
+
+@pytest.mark.parametrize("alpha", [0, 1, np.nan])
+def test_invalid_alpha(alpha):
+    with pytest.raises(ValueError, match="alpha"):
+        s.two_proportion_test(2, 10, 3, 10, alpha=alpha)
+
+
+@pytest.mark.parametrize("p", [[np.nan], [0.2, np.inf], [-0.1], [1.1], [[0.5]]])
+def test_holm_rejects_invalid_p_values(p):
+    with pytest.raises(ValueError, match="p-values"):
+        s.holm(p)
